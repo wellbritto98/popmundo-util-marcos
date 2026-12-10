@@ -11,8 +11,9 @@
 
 import type { StepContext } from "@/lib/run";
 import { registerRun } from "@/lib/run";
-import { gamePageUrl, loadPage, notifySuccess, qsa, SessionLostError, selectOption } from "@/popmundo/utils";
+import { notifySuccess, SessionLostError, selectOption } from "@/popmundo/utils";
 import { type ActionResult, type ButtonAction, firstMatch, runButtonAction } from "../actions";
+import { findMyArtistId } from "./artist";
 
 export const BAND_MAINTENANCE_ID = "manutencao_banda";
 
@@ -49,17 +50,6 @@ function actions(artistId: number): BandAction[] {
   ];
 }
 
-/** Id da banda nos links da página da banda (`/Artist/RankingCompetition/<id>` e afins). */
-export function parseArtistId(doc: Document): number | null {
-  for (const link of qsa<HTMLAnchorElement>('a[href*="/Artist/"]', doc)) {
-    const match = /\/Popmundo\.aspx\/Artist\/(?:RankingCompetition|Boost|Message|Vehicle|Crew|Equipment)\/(\d+)/i.exec(
-      link.getAttribute("href") ?? "",
-    );
-    if (match) return Number(match[1]);
-  }
-  return null;
-}
-
 export interface BandMaintenanceState {
   artistId: number | null;
   /** Próxima ação (índice em `actions`). */
@@ -79,8 +69,7 @@ const OUTCOME_TEXT: Record<ActionResult["outcome"], string> = {
 async function step(state: BandMaintenanceState, ctx: StepContext) {
   if (state.artistId === null) {
     ctx.message("Procurando a banda...");
-    const page = await loadPage(gamePageUrl("/World/Popmundo.aspx/Artist"), { signal: ctx.signal });
-    const artistId = parseArtistId(page.doc);
+    const artistId = await findMyArtistId(ctx.signal);
     if (artistId === null) {
       ctx.log("Nenhuma banda encontrada para este personagem.", "error");
       ctx.message("Sem banda");

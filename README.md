@@ -20,7 +20,7 @@ A versão 2 reescreve o script da versão 1 (um arquivo único de mais de 6000 l
 - `docs/plano-conversao.md`: decisões, mudanças de comportamento e ordem das fases.
 - `docs/analise-v1.3.6.md`: o que cada módulo da versão 1 faz, com seletores, dados salvos, requisições e bugs conhecidos.
 
-Prontos: a fundação (fase 0: painel, armazenamento, importação dos dados da versão 1, motor de execução e envio de formulários do jogo) e as manutenções da banda e da companhia (fase 1). Os módulos ainda não convertidos aparecem no painel como "Em conversão"; até lá, continue usando a versão 1 para eles.
+Prontos: a fundação (fase 0: painel, armazenamento, importação dos dados da versão 1, motor de execução e envio de formulários do jogo) as manutenções da banda e da companhia (fase 1) e o capturador de shows (fase 2). Os módulos ainda não convertidos aparecem no painel como "Em conversão"; até lá, continue usando a versão 1 para eles.
 
 ### Vindo da versão 1
 

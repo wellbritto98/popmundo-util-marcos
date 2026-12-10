@@ -8,3 +8,4 @@
 
 import "./band/maintenance-task";
 import "./company/maintenance-task";
+import "./shows/capture-task";

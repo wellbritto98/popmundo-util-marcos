@@ -5,6 +5,7 @@ import { BandMaintenancePage } from "@/pages/band-maintenance";
 import { CompanyMaintenancePage } from "@/pages/company-maintenance";
 import { HomePage } from "@/pages/home";
 import { ModulePendingPage } from "@/pages/module-pending";
+import { ShowCapturePage } from "@/pages/show-capture";
 import { MODULES } from "@/popmundo/modules";
 import { AppShell, type RouteHandle } from "./app-shell";
 import { NotFoundPage, RouteError } from "./route-states";
@@ -18,6 +19,7 @@ import { NotFoundPage, RouteError } from "./route-states";
 const MODULE_PAGES: Record<string, ComponentType> = {
   manutencao_banda: BandMaintenancePage,
   companhia: CompanyMaintenancePage,
+  capturador_shows: ShowCapturePage,
 };
 
 const moduleRoutes: RouteObject[] = MODULES.map((module) => {

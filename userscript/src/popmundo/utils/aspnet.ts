@@ -47,16 +47,25 @@ export function isLoggedInUrl(url: string): boolean {
   }
 }
 
-async function toGamePage(promise: ReturnType<typeof timedFetch.request>): Promise<GamePage> {
+async function toGamePage(
+  promise: ReturnType<typeof timedFetch.request>,
+  transformHtml?: (html: string) => string,
+): Promise<GamePage> {
   const response = await promise;
   if (!response.ok) throw new Error(`Bad response status: ${response.status} (${response.url})`);
   if (!isLoggedInUrl(response.url)) throw new SessionLostError(response.url);
-  return { doc: parseHtml(response.text), url: response.url };
+  const html = transformHtml ? transformHtml(response.text) : response.text;
+  return { doc: parseHtml(html), url: response.url };
 }
 
 /** Opções comuns: `signal` cancela o envio (passe o `ctx.signal` do motor de execução). */
 export interface RequestOptions {
   signal?: AbortSignal;
+  /**
+   * Transforma o HTML antes de virar `Document`. Ex.: `renderGameScripts`, para as estrelas e
+   * barras (desenhadas por scripts inline, que não rodam num documento buscado) virarem HTML.
+   */
+  transformHtml?: (html: string) => string;
 }
 
 /**
@@ -71,8 +80,8 @@ export function gamePageUrl(path: string): string {
 }
 
 /** Busca uma página do jogo, sem cache. Rejeita com `SessionLostError` se não estiver logado. */
-export function loadPage(url: string | URL, { signal }: RequestOptions = {}): Promise<GamePage> {
-  return toGamePage(timedFetch.request(url, { credentials: "include", signal }));
+export function loadPage(url: string | URL, { signal, transformHtml }: RequestOptions = {}): Promise<GamePage> {
+  return toGamePage(timedFetch.request(url, { credentials: "include", signal }), transformHtml);
 }
 
 /** Formulário de um elemento, ou o primeiro da página (o `aspnetForm` do WebForms). */

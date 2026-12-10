@@ -48,7 +48,7 @@ export const MODULES: ModuleInfo[] = [
     description: "Coleta os detalhes dos shows da banda e exporta CSV.",
     icon: ListMusic,
     path: "/banda/shows",
-    ready: false,
+    ready: true,
     phase: 2,
   },
   {
