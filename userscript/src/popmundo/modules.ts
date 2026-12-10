@@ -68,7 +68,7 @@ export const MODULES: ModuleInfo[] = [
     description: "Viaja por jato VIP, voo padrão ou outros veículos.",
     icon: Plane,
     path: "/viagem",
-    ready: false,
+    ready: true,
     phase: 4,
   },
   {

@@ -42,7 +42,10 @@ export async function runButtonAction(action: ButtonAction, signal: AbortSignal)
   signal.throwIfAborted();
   const notification = await fetchPageNotification();
   const stillThere = action.findButton(after.doc) !== null;
-  if (notification.status === "error" && notification.text) return { outcome: "error", message: notification.text };
+  // "Erro ao buscar as notificações" é a leitura que falhou, não recusa do jogo.
+  if (notification.status === "error" && notification.text && notification.text !== "Erro ao buscar as notificações") {
+    return { outcome: "error", message: notification.text };
+  }
   return { outcome: stillThere ? "uncertain" : "done", message: notification.text };
 }
 

@@ -76,8 +76,10 @@ function members(doc: Document): string {
     const cells = Array.from(tr.querySelectorAll("td"));
     if (cells.length < 2) continue;
     const name = cleanText(link);
-    // A função fica na célula do nome, depois dele ("Baterista / Dançarino(a)").
-    const role = cleanText(link.closest("td")).replace(name, "").trim();
+    // Página real (dez/2026): nome | função ("Baterista / Dançarino(a)") | avaliação em estrelas.
+    // Sem a coluna da função, ela pode estar na célula do nome, depois dele.
+    const role =
+      cells.length >= 3 ? cleanText(cells[1]) : cleanText(link.closest("td")).replace(name, "").trim();
     const rating = cellValue(cells[cells.length - 1]);
     parts.push(`${name}${role ? ` (${role})` : ""}: ${rating}`);
   }

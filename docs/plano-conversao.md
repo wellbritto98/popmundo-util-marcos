@@ -130,14 +130,25 @@ Cada fase termina com build, teste em página falsa e um checklist para você ro
    Falta conferir no HTML: os ids `ctl00_cphLeftColumn_ctl01_*` (vêm da v1), o formato do `title` das estrelas e se a lista de passados tem paginação.
 3. **Controle do blog (feito).** Página no painel: carregar/atualizar as listas (só no clique; ficam 15 min na aba), resumo (seguidores, mútuos, não seguem de volta), abas (salva no storage, importada da v1), busca sem acento e uma ação por pessoa. Indicadores nos comentários das páginas de blog (👀 segue você, ✅/➕ você segue, ⭐ dono do blog), injetados na página com CSS próprio, sem requisição: mostram "?" até as listas serem carregadas, e o popup (no shadow root, posicionado ao lado do indicador) tem o botão para carregar e a ação.
    - **Remover:** POST do botão `btnDelete` (botão de imagem) da linha do blog em `/Character/Bookmarks`, por fetch; sem iframe.
-   - **Seguir:** o ícone do blog chama `toggleBookmark(this, 5, <id>)`, cuja requisição não conhecemos; a página do blog abre num iframe oculto novo (na fila do `timedFetch`, removido no fim) e o ícone é clicado lá. Só clica quando lê o estado pela imagem (`BkmNOff` = não marcado; `BkmNOn`/`BkmOn` = marcado); a v1 clicava às cegas.
+   - **Seguir:** o ícone do blog chama `toggleBookmark(this, 5, <id>)`, cuja requisição não conhecemos; a página do blog abre num iframe oculto novo (na fila do `timedFetch`, removido no fim) e o ícone é clicado lá. Só clica quando lê o estado pela imagem (`BkmNOff` = não marcado; `BkmYOff` = marcado, conferido no HTML real); a v1 clicava às cegas.
    - Os dois conferem relendo os favoritos. Uma ação por vez, compartilhada entre o painel e o popup.
 
    Conferido no jogo (dez/2026, pelo texto): seguidores em `/Character/BlogFollowers` como links `/Character/<id>`; o blog de um personagem é `/Character/Blog/<id do personagem>`; os comentários aparecem como "#1. texto … autor".
 
    Falta conferir no jogo: a página de favoritos com blogs marcados (o Troy não tinha nenhum) e o botão `btnDelete`; os nomes das imagens do ícone; a paginação das listas; e a requisição do `toggleBookmark` (DevTools → Network ao clicar no ícone de um blog), que trocaria o iframe por um POST direto.
 
-4. **Assistente de viagem.** Antes: ids reais dos controles e onde o preço aparece. Fluxo em etapas com confirmação do valor; aborta em qualquer divergência.
+4. **Assistente de viagem (feito).** Página no painel: destino (as 49 cidades, por id, em `src/popmundo/travel/cities.ts`) e três abas. Compra direto, sem confirmação (decidido pelo usuário), mas só com tudo casando exatamente; um passo só do motor, e se a página recarregar no meio, não reenvia (avisa para conferir os voos).
+   - **Jato VIP:** `/City/PrivateJet/<destino>` (a origem é a cidade atual): lê duração e preço da caixa da passagem, marca as opções (`chkBringBand`, `chkKids` e até duas especiais: `chkGroupies`, `chkSleep`, `chkFlirt`, `chkMovie`) e aperta `btnPurchaseTicket`. Sem passagem (já está lá, ou não é VIP), não compra.
+   - **Voo padrão:** `/City/BookFlight/<partida>`: os selects não têm postback (`ddlFromCity`/`ddlToCity` com o id da cidade, `ddlDays` `AAAA-MM-DD`, `ddlHours` `06:00:00` a `21:00:00` de 3 em 3 h); `btnShowFlightInfo` traz a passagem e `btnBookFlight`; antes de comprar, as escolhas são reaplicadas nos selects da resposta. A partida padrão é a cidade atual, lida do menu de `/City`.
+   - **Outros veículos:** `/City/RoadTrip/<destino>` lista os veículos (caixa com `h2` e a duração) com um `repVehicles$ctlNN$btnRoadTrip` cada; "Ver veículos" carrega a lista (clique) e cada veículo tem o seu botão.
+   - O resultado vem de `fetchPageNotification` (como o `popmundo-mcp`); recusa do jogo vira erro.
+
+   Conferido no HTML real (dez/2026, `paginas-jogo/`), com testes na página falsa servindo essas páginas: os três formulários, o corpo dos POSTs e a cidade atual. A v1 adivinhava tudo isso por texto e postback; a hora "00:00" que ela oferecia nem existe.
+
+   Falta conferir no jogo: a página de resposta do "Ver passagem" (com `btnBookFlight`) e a mensagem depois de cada compra.
+
+   **Achados do HTML real que corrigiram fases anteriores:** a função dos integrantes de um show fica numa coluna própria (fase 2; corrigido) e as estrelas têm ponto decimal ("3.5 de 5 estrelas"); o ícone de marcador do blog é `BkmYOff`/`BkmNOff` (Y = marcado), não `BkmNOn` como a v1 supunha (fase 3; corrigido); o Troy segue um blog, que aparece no repeater `repBlogs` com o botão de imagem `btnDelete` na mesma linha; os ids das páginas de show, o `action` relativo dos formulários e o `div.idHolder` com o id da entidade da página foram confirmados.
+
 5. **Interação.** Por último: é o módulo maior e o mais arriscado. Motor por fetch, fila de alvos montada uma vez, execução salva e retomável, limites e vigia. A coluna de prioridade continua na página de Relacionamentos, e a execução (contadores, log, parar) no painel.
 
 ## O que precisa do jogo de verdade

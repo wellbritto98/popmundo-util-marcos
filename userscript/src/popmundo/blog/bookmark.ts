@@ -27,13 +27,15 @@ export function findBookmarkIcon(doc: Document, characterId: number): HTMLImageE
 }
 
 /**
- * Estado do ícone pelo nome da imagem (não depende do idioma): `BkmNOff` = não marcado,
- * `BkmNOn`/`BkmOn` = marcado. `null` = não deu para saber.
+ * Estado do ícone pelo nome da imagem (não depende do idioma). Página real (dez/2026):
+ * `BkmYOff.png` = marcado (título "Remover favorito"), `BkmNOff.png` = não marcado ("Adicionar
+ * favorito"). O `Y`/`N` é o estado; `On`/`Off` é só o hover (`toggleBookmarkImage`).
+ * `null` = não deu para saber. (A v1 lia `BkmNOn` como marcado, o que não bate com o jogo.)
  */
 export function bookmarkIconState(icon: HTMLImageElement | null): boolean | null {
   const src = icon?.getAttribute("src") ?? "";
-  if (/bkmnoff/i.test(src)) return false;
-  if (/bkmn?on/i.test(src)) return true;
+  if (/bkmy(on|off)/i.test(src)) return true;
+  if (/bkmn(on|off)/i.test(src)) return false;
   return null;
 }
 
