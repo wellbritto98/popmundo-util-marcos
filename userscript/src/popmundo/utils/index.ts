@@ -8,6 +8,7 @@
  * import { getMyID, notifySuccess, fetchDocument } from "@/popmundo/utils";
  */
 
+export * from "./aspnet";
 export * from "./character";
 export * from "./dom";
 export * from "./fetch";

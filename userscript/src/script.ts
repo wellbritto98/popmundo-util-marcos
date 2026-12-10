@@ -8,12 +8,16 @@
 
 declare const __SCRIPT_ID__: string;
 declare const __SCRIPT_NAME__: string;
+declare const __SCRIPT_VERSION__: string;
 
 /** Id único do script, em kebab-case. */
 export const SCRIPT_ID: string = __SCRIPT_ID__;
 
 /** Nome do script no gerenciador de userscripts. */
 export const SCRIPT_NAME: string = __SCRIPT_NAME__;
+
+/** Versão do script (a mesma do header). */
+export const SCRIPT_VERSION: string = __SCRIPT_VERSION__;
 
 /** Id prefixado com o do script, para elementos e chaves que ficam na página. */
 export function scopedId(name: string): string {

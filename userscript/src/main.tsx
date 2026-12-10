@@ -5,7 +5,10 @@ import { ShadowRootProvider } from "./lib/shadow-root";
 import { registerCssProperties } from "./lib/register-css-properties";
 import { log } from "./utils";
 import { scopedId } from "./script";
-import { isDarkSkin } from "./popmundo/utils";
+import { isDarkSkin, notifyNormal } from "./popmundo/utils";
+import { importLegacyData } from "./popmundo/legacy-import";
+import "./popmundo/tasks";
+import { resumeRun } from "./lib/run";
 
 // Id único por script: dois scripts do mesmo template montam cada um o seu host.
 const HOST_ID = scopedId("host");
@@ -35,6 +38,17 @@ function mount() {
   );
 
   log("montado");
+
+  // Só storage local, sem requisição: pode rodar ao montar.
+  const imported = importLegacyData();
+  if (imported.shows || imported.priorities) {
+    notifyNormal(
+      `Popmundo Utils: importados da versão 1 ${imported.shows} shows e ${imported.priorities} prioridades de interação.`,
+    );
+  }
+
+  // Continua a execução que o jogador iniciou nesta aba antes do recarregamento (src/lib/run.ts).
+  resumeRun();
 }
 
 mount();

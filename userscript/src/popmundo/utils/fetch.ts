@@ -3,7 +3,8 @@
  *
  * O Popmundo limita o número de requisições e desconecta quem passa do limite.
  * Toda requisição do script deve passar por `timedFetch` (ou `fetchText`/`fetchDocument`),
- * que enfileira as chamadas, espera `delay` ms entre uma e outra e guarda as respostas em cache.
+ * que enfileira as chamadas, espera `delay` ms entre uma e outra e guarda as respostas de GET
+ * em cache.
  *
  * A fila é da página, não do script: todos os scripts que usam esta lib na mesma página
  * (por exemplo, dois scripts feitos com este template) dividem a mesma fila, o mesmo
@@ -49,6 +50,16 @@ function getSharedState(): FetchQueueState {
   return state;
 }
 
+/** Resposta de `timedFetch.request`. */
+export interface PageResponse {
+  text: string;
+  /** URL final, depois dos redirecionamentos. */
+  url: string;
+  status: number;
+  ok: boolean;
+  redirected: boolean;
+}
+
 export class TimedFetch {
   #state: FetchQueueState;
 
@@ -73,41 +84,73 @@ export class TimedFetch {
   }
 
   /**
-   * Faz a requisição e devolve o corpo como texto. Rejeita se o status não for 2xx.
-   *
+   * Põe uma chamada na fila: espera a vez e o intervalo mínimo, roda, e marca o fim.
    * As chamadas rodam uma de cada vez, na ordem em que foram feitas.
-   *
-   * @param useCache Lê e grava o cache em memória (chave: método + URL). Use `false` para
-   *   ações, envio de formulários e qualquer coisa que precise de resposta nova.
    */
-  fetch(resource: string | URL, options: RequestInit = {}, useCache = true): Promise<string> {
+  #enqueue<T>(run: () => Promise<T>): Promise<T> {
     const state = this.#state;
-    const key = `${(options.method ?? "GET").toUpperCase()}:${resource.toString()}`;
-    const cached = useCache ? state.cache.get(key) : undefined;
-    if (cached !== undefined) return Promise.resolve(cached);
-
-    const run = async (): Promise<string> => {
-      // Uma chamada anterior na fila pode ter buscado a mesma URL.
-      const cachedNow = useCache ? state.cache.get(key) : undefined;
-      if (cachedNow !== undefined) return cachedNow;
-
+    const timed = async (): Promise<T> => {
       const wait = state.delay - (Date.now() - state.lastCall);
       if (wait > 0) await sleep(wait);
-
       try {
-        const response = await fetch(resource, options);
-        if (!response.ok) throw new Error(`Bad response status: ${response.status}`);
-        const text = await response.text();
-        if (useCache) state.cache.set(key, text);
-        return text;
+        return await run();
       } finally {
         state.lastCall = Date.now();
       }
     };
-
-    const result = state.queue.then(run, run);
+    const result = state.queue.then(timed, timed);
     state.queue = result.catch(() => undefined);
     return result;
+  }
+
+  /**
+   * Faz a requisição e devolve o corpo como texto. Rejeita se o status não for 2xx.
+   *
+   * @param useCache Lê e grava o cache em memória (chave: método + URL). Padrão: só para
+   *   GET. Use `false` também em GETs que precisam de resposta nova (uma página cujo
+   *   formulário vai ser enviado, por exemplo).
+   */
+  fetch(resource: string | URL, options: RequestInit = {}, useCache?: boolean): Promise<string> {
+    const state = this.#state;
+    const method = (options.method ?? "GET").toUpperCase();
+    const cacheable = useCache ?? method === "GET";
+    const key = `${method}:${resource.toString()}`;
+    const cached = cacheable ? state.cache.get(key) : undefined;
+    if (cached !== undefined) return Promise.resolve(cached);
+
+    return this.#enqueue(async () => {
+      // Uma chamada anterior na fila pode ter buscado a mesma URL.
+      const cachedNow = cacheable ? state.cache.get(key) : undefined;
+      if (cachedNow !== undefined) return cachedNow;
+
+      const response = await fetch(resource, options);
+      if (!response.ok) throw new Error(`Bad response status: ${response.status}`);
+      const text = await response.text();
+      if (cacheable) state.cache.set(key, text);
+      return text;
+    });
+  }
+
+  /**
+   * Como `fetch`, mas sem cache e devolvendo também a URL final (depois dos redirecionamentos)
+   * e o status. Use em fluxos que precisam saber onde a resposta caiu: o envio de um
+   * formulário, uma ação que redireciona, ou detectar que a sessão caiu no login.
+   * Não rejeita em status fora de 2xx: confira `ok`. Com `options.signal` abortado, rejeita sem
+   * enviar, mesmo que já estivesse na fila.
+   */
+  request(resource: string | URL, options: RequestInit = {}): Promise<PageResponse> {
+    return this.#enqueue(async () => {
+      // Abortado enquanto esperava na fila: não envia (importante para POSTs de ações).
+      options.signal?.throwIfAborted();
+      const response = await fetch(resource, options);
+      return {
+        text: await response.text(),
+        url: response.url || resource.toString(),
+        status: response.status,
+        ok: response.ok,
+        redirected: response.redirected,
+      };
+    });
   }
 
   /**
@@ -128,7 +171,7 @@ export class TimedFetch {
 export const timedFetch = new TimedFetch();
 
 /** Busca uma URL pela fila do `timedFetch` e devolve o HTML como texto. */
-export function fetchText(resource: string | URL, options?: RequestInit, useCache = true): Promise<string> {
+export function fetchText(resource: string | URL, options?: RequestInit, useCache?: boolean): Promise<string> {
   return timedFetch.fetch(resource, options, useCache);
 }
 
@@ -144,6 +187,6 @@ export function parseHtml(html: string): Document {
  * const doc = await fetchDocument(getServerLink("/World/Popmundo.aspx/Character"));
  * const name = qsText("h2", doc);
  */
-export async function fetchDocument(resource: string | URL, options?: RequestInit, useCache = true): Promise<Document> {
+export async function fetchDocument(resource: string | URL, options?: RequestInit, useCache?: boolean): Promise<Document> {
   return parseHtml(await fetchText(resource, options, useCache));
 }

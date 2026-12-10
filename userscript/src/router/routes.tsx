@@ -1,17 +1,24 @@
 import type { RouteObject } from "react-router";
-import { CharacterPage, characterLoader } from "@/pages/character";
+import { AboutPage } from "@/pages/about";
 import { HomePage } from "@/pages/home";
-import { UtilsDemoPage } from "@/pages/utils-demo";
+import { ModulePendingPage } from "@/pages/module-pending";
+import { MODULES } from "@/popmundo/modules";
 import { AppShell, type RouteHandle } from "./app-shell";
-import { NotFoundPage, PageLoading, RouteError } from "./route-states";
+import { NotFoundPage, RouteError } from "./route-states";
 
 /**
- * Páginas do app. Para criar uma página: um componente em `src/pages/`, uma entrada em
- * `children` com `path`, `Component` e `handle.title`, e um `<AppLink to="...">` para ela.
+ * Páginas do painel. Cada módulo de `src/popmundo/modules.ts` tem uma rota; enquanto não é
+ * convertido, mostra `ModulePendingPage`. Ao converter um módulo, troque o `element` da rota
+ * dele pela página do módulo.
  *
- * `loader` roda antes da página aparecer e pode buscar dados do jogo, sempre pelo
- * `timedFetch` (`fetchDocument`/`fetchText` de `@/popmundo/utils`).
+ * Nenhuma página faz requisição ao abrir: só depois de um clique (veja CLAUDE.md).
  */
+const moduleRoutes: RouteObject[] = MODULES.map((module) => ({
+  path: module.path.slice(1),
+  element: <ModulePendingPage moduleId={module.id} />,
+  handle: { title: module.title } satisfies RouteHandle,
+}));
+
 export const routes: RouteObject[] = [
   {
     path: "/",
@@ -21,15 +28,9 @@ export const routes: RouteObject[] = [
         // Rota sem caminho só para o ErrorBoundary: o erro aparece dentro do layout.
         ErrorBoundary: RouteError,
         children: [
-          { index: true, Component: HomePage, handle: { title: "Início" } satisfies RouteHandle },
-          {
-            path: "personagem",
-            Component: CharacterPage,
-            loader: characterLoader,
-            HydrateFallback: PageLoading,
-            handle: { title: "Meu personagem" } satisfies RouteHandle,
-          },
-          { path: "utils", Component: UtilsDemoPage, handle: { title: "Teste das utils" } satisfies RouteHandle },
+          { index: true, Component: HomePage, handle: { title: "Popmundo Utils" } satisfies RouteHandle },
+          ...moduleRoutes,
+          { path: "sobre", Component: AboutPage, handle: { title: "Sobre" } satisfies RouteHandle },
           { path: "*", Component: NotFoundPage, handle: { title: "Página não encontrada" } satisfies RouteHandle },
         ],
       },

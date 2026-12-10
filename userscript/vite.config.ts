@@ -5,18 +5,18 @@ import tailwindcss from "@tailwindcss/vite";
 import monkey from "vite-plugin-monkey";
 
 /**
- * Identidade do script. Ao criar um script novo a partir deste template, troque
- * estes dois valores: dois scripts com o mesmo id conflitam na mesma página.
+ * Identidade do script. Dois scripts com o mesmo id conflitam na mesma página.
  *
- * - SCRIPT_ID (kebab-case, único): vira o namespace do header, o nome do arquivo
- *   gerado, o id do elemento host na página e o prefixo dos logs.
+ * - SCRIPT_ID (kebab-case, único): vira o nome do arquivo gerado, o id do elemento
+ *   host na página, o prefixo das chaves de storage (`scopedId`) e dos logs.
  * - SCRIPT_NAME: nome mostrado no gerenciador de userscripts.
  *
- * Mudar qualquer um dos dois cria outro script para o gerenciador: reinstale o
- * script de dev (e o do build) e remova o antigo.
+ * Mudar o SCRIPT_ID muda todas as chaves de storage: os dados salvos deixam de aparecer.
+ * Mudar o SCRIPT_NAME ou o namespace cria outro script para o gerenciador.
  */
-const SCRIPT_ID = "react-userscript";
-const SCRIPT_NAME = "React Userscript";
+const SCRIPT_ID = "popmundo-utils";
+const SCRIPT_NAME = "Popmundo Utils";
+const SCRIPT_VERSION = "2.0.0";
 
 /**
  * Converte `rem` em `px` (1rem = 16px) nas declarações do CSS do app.
@@ -39,6 +39,7 @@ export default defineConfig({
   define: {
     __SCRIPT_ID__: JSON.stringify(SCRIPT_ID),
     __SCRIPT_NAME__: JSON.stringify(SCRIPT_NAME),
+    __SCRIPT_VERSION__: JSON.stringify(SCRIPT_VERSION),
   },
   css: {
     postcss: { plugins: [remToPx] },
@@ -56,13 +57,18 @@ export default defineConfig({
       entry: "src/main.tsx",
       userscript: {
         name: SCRIPT_NAME,
-        // O gerenciador identifica o script por name + namespace.
-        namespace: `react-userscripts-shadcn/${SCRIPT_ID}`,
-        version: "1.0.0",
-        description: "Userscript com React, Tailwind e shadcn/ui isolados em Shadow DOM.",
-        // Troque pelos sites onde o script deve rodar.
-        match: ["https://*.popmundo.com/*"],
-        grant: "none",
+        // O gerenciador identifica o script por name + namespace. O nome é o mesmo do
+        // script antigo (v1.x), mas o namespace não: os dois ficam instalados lado a lado
+        // até o usuário remover o antigo.
+        namespace: `github.com/wellbritto98/popmundo-util-marcos`,
+        version: SCRIPT_VERSION,
+        description: "Painel unificado Popmundo Utils: banda, companhia, viagem, interação e blog.",
+        match: ["https://*.popmundo.com/*", "http://*.popmundo.com/*"],
+        // Nunca dentro de iframes: a v1 subia uma cópia inteira de si em cada iframe que criava.
+        noframes: true,
+        // Os dados ficam no storage do gerenciador (src/lib/storage.ts), como na v1. Com
+        // grants, o script roda no sandbox: globais da página só por `unsafeWindow`.
+        grant: ["GM_getValue", "GM_setValue", "GM_deleteValue", "GM_listValues", "unsafeWindow"],
       },
       build: {
         fileName: `${SCRIPT_ID}.user.js`,

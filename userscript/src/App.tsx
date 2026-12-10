@@ -1,32 +1,54 @@
 import { RouterProvider } from "react-router/dom";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { FloatingPanel, PanelProvider, usePanel } from "@/components/floating-panel";
+import { runFraction, RunStatusIcon } from "@/components/run-status";
+import { useRun } from "@/lib/run";
 import { getAppRouter } from "@/router/router";
 
-/** Só monta quando o Dialog abre: é aí que o roteador é criado (veja `getAppRouter`). */
+/** Só monta com o painel aberto: é aí que o roteador é criado (veja `getAppRouter`). */
 function AppRouter() {
   return <RouterProvider router={getAppRouter()} />;
 }
 
+/** Botão no canto da página que abre o painel. Mostra a execução em andamento, se houver. */
+function Launcher() {
+  const { setOpen } = usePanel();
+  const run = useRun();
+  const fraction = run ? runFraction(run) : null;
+
+  return (
+    <button
+      type="button"
+      onClick={() => setOpen(true)}
+      className="fixed bottom-4 left-4 z-[2147483647] flex items-center gap-2 rounded-full border bg-background px-3 py-2 text-sm font-semibold text-foreground shadow-lg transition-colors hover:bg-accent"
+    >
+      {run ? (
+        <RunStatusIcon run={run} className="size-4" />
+      ) : (
+        <span className="size-2.5 rounded-full bg-violet-400" aria-hidden />
+      )}
+      Popmundo Utils
+      {run?.status === "running" && fraction !== null && (
+        <span className="text-xs font-normal tabular-nums text-muted-foreground">{Math.round(fraction * 100)}%</span>
+      )}
+    </button>
+  );
+}
+
+function Panel() {
+  const { open } = usePanel();
+  if (!open) return <Launcher />;
+  return (
+    <FloatingPanel>
+      <AppRouter />
+    </FloatingPanel>
+  );
+}
+
 function App() {
   return (
-    <Card className="fixed bottom-4 right-4 z-[2147483647] w-72">
-      <CardHeader>
-        <CardTitle>React Userscript</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button>Abrir</Button>
-          </DialogTrigger>
-          {/* O título vem do AppShell (DialogTitle com o título da rota). */}
-          <DialogContent className="flex h-[85vh] flex-col sm:max-w-3xl" aria-describedby={undefined}>
-            <AppRouter />
-          </DialogContent>
-        </Dialog>
-      </CardContent>
-    </Card>
+    <PanelProvider>
+      <Panel />
+    </PanelProvider>
   );
 }
 
