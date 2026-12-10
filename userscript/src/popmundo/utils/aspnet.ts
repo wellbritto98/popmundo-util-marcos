@@ -15,7 +15,6 @@
  * (`selectOption`): numa ação que gasta dinheiro, casar "10:00" com "0:00" é um bug caro.
  */
 
-import { qs } from "./dom";
 import { parseHtml, timedFetch } from "./fetch";
 
 /** Uma página do jogo carregada por fetch, com a URL final (base para o `action` do form). */
@@ -33,24 +32,42 @@ export class SessionLostError extends Error {
 }
 
 /**
- * `true` se o documento é uma página logada do jogo. Usa o `div.idHolder` do cabeçalho
- * (o mesmo de `getMyID`). A confirmar no jogo: como fica a resposta com a sessão expirada.
+ * `true` se a resposta caiu numa página do jogo (`/World/Popmundo.aspx/...` e afins) de um
+ * servidor numerado. Sem sessão, o jogo redireciona para a página de entrada, fora disso.
+ *
+ * Não usa o `div.idHolder`: ele mostra o id da entidade da página (banda, personagem) e falta
+ * em páginas como `/ChooseCompany`. A confirmar no jogo: para onde a sessão expirada redireciona.
  */
-export function isLoggedInPage(doc: Document): boolean {
-  return qs("div.idHolder", doc) !== null;
+export function isLoggedInUrl(url: string): boolean {
+  try {
+    const { hostname, pathname } = new URL(url);
+    return /^\d+\./.test(hostname) && /\/Popmundo\.aspx(\/|$)/i.test(pathname);
+  } catch {
+    return false;
+  }
 }
 
 async function toGamePage(promise: ReturnType<typeof timedFetch.request>): Promise<GamePage> {
   const response = await promise;
   if (!response.ok) throw new Error(`Bad response status: ${response.status} (${response.url})`);
-  const doc = parseHtml(response.text);
-  if (!isLoggedInPage(doc)) throw new SessionLostError(response.url);
-  return { doc, url: response.url };
+  if (!isLoggedInUrl(response.url)) throw new SessionLostError(response.url);
+  return { doc: parseHtml(response.text), url: response.url };
 }
 
 /** Opções comuns: `signal` cancela o envio (passe o `ctx.signal` do motor de execução). */
 export interface RequestOptions {
   signal?: AbortSignal;
+}
+
+/**
+ * URL de uma página do jogo no servidor atual, **sem** barra no fim, como os links do jogo.
+ *
+ * Use esta, não `getServerLink`, para páginas cujo formulário vai ser enviado: o `action` dos
+ * formulários WebForms é relativo (`./555`) e é resolvido contra a URL da página. Com a barra
+ * que `getServerLink` acrescenta, `.../Equipment/555/` + `./555` viraria `.../555/555`.
+ */
+export function gamePageUrl(path: string): string {
+  return new URL(path.startsWith("/") ? path : `/${path}`, window.location.origin).toString();
 }
 
 /** Busca uma página do jogo, sem cache. Rejeita com `SessionLostError` se não estiver logado. */

@@ -31,7 +31,7 @@ Não foram portados, por dependerem da extensão: listas de exclusão em `chrome
 
 - `dom.ts`: atalhos de `querySelector`. As funções que leem a página (em `dom.ts`, `character.ts` e `game.ts`) aceitam `root: ParentNode = document`, para funcionar tanto na página atual quanto num `Document` vindo de `fetchDocument`. Mantenha essa convenção em funções novas desse tipo. Exceção: as de `notifications.ts` sempre usam a barra da página atual.
 - `fetch.ts`: `TimedFetch` e a instância única `timedFetch`. `timedFetch.fetch` devolve o texto (com cache só em GET, por padrão); `timedFetch.request` devolve `{ text, url, status, ok, redirected }`, sem cache, para fluxos que precisam da URL final.
-- `aspnet.ts`: envio de formulários WebForms por fetch: `loadPage`, `serializeForm`, `submitForm`, `clickButton`, `postBack`, `parsePostBack`, `selectOption`, `selectAndPostBack`, `isLoggedInPage` e `SessionLostError`. Não é do Popmundo-Utils; foi escrito para o Popmundo Utils v2.
+- `aspnet.ts`: envio de formulários WebForms por fetch: `gamePageUrl`, `loadPage`, `serializeForm`, `submitForm`, `clickButton`, `postBack`, `parsePostBack`, `selectOption`, `selectAndPostBack`, `isLoggedInUrl` e `SessionLostError`. Não é do Popmundo-Utils; foi escrito para o Popmundo Utils v2.
 - `character.ts`: dados do personagem lidos do DOM.
 - `game.ts`: servidor, jogo (Popmundo x The Great Heist), skin e idioma.
 - `render.ts`: troca scripts inline de estrelas e barras por HTML.
@@ -45,6 +45,8 @@ Não foram portados, por dependerem da extensão: listas de exclusão em `chrome
 - **`fetchPageNotification` é um POST** e `getGameLanguage` pode buscar uma página; trate os dois como requisições.
 - **Regex com `/g` são factories** (`starsScriptRegex()` etc.), não constantes, porque uma instância compartilhada guarda `lastIndex` entre chamadas. Não transforme em constantes de módulo.
 - **O HTML de `render.ts` e as notificações usam o CSS do jogo.** Esse CSS não entra no shadow root do app: barras e estrelas inseridas dentro do app aparecem sem estilo. Insira no DOM da página para ter o visual do jogo, ou mostre os valores com componentes do app.
+- **URL de página com formulário: `gamePageUrl`, não `getServerLink`.** `getServerLink` acrescenta uma barra no fim; o `action` dos formulários é relativo (`./555`) e, resolvido contra `.../Equipment/555/`, o POST iria para `.../555/555`.
+- **`div.idHolder` é o id da entidade da página**, não do jogador: na página da banda mostra o id da banda, na de um personagem o desse personagem, e falta em páginas como `/ChooseCompany` (visto no texto das páginas, a confirmar no HTML). Não confie em `getMyID` fora da página do próprio personagem. A sessão caída é detectada pela URL final (`isLoggedInUrl`).
 - **Formulários WebForms:** escolha opções só com `selectOption` (casamento exato) e aborte quando nada casa; nunca caia para casamento parcial ou para "o que estiver selecionado". O `action` do form é resolvido contra a URL final da página (`page.url`), não contra a URL da aba. Depois de uma ação, confira o resultado com `fetchPageNotification()`.
 - **Elementos de documentos buscados:** compare `tagName`, não `instanceof HTMLSelectElement`: no sandbox do gerenciador, a classe global pode ser de outro realm.
 - **As notificações ficam no DOM da página.** O painel não é modal, então elas aparecem com ele aberto; um Dialog de confirmação fica por cima delas. `#notifications` é procurado a cada chamada, porque pode não existir quando o script carrega. Sem a barra, `notify*` cai num `alert()`.

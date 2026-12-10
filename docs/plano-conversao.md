@@ -103,7 +103,8 @@ Antes de qualquer módulo:
 - **Formulários ASP.NET** em `src/popmundo/utils/` (o mesmo código hoje repetido em quatro módulos):
   - `loadPage`, `serializeForm`, `submitForm` (resolve `form.action` contra a URL final), `clickButton` (inclui `input type=image`), `postBack`, `parsePostBack`, `selectAndPostBack`;
   - `selectOption` sem casamento parcial;
-  - `isLoggedInPage`/`SessionLostError` para sessão caída;
+  - `isLoggedInUrl`/`SessionLostError` para sessão caída (pela URL final; o `div.idHolder` não serve, veja a Fase 1);
+  - `gamePageUrl` para montar a URL de páginas com formulário;
   - o resultado de uma ação vem de `fetchPageNotification()`, que já existia.
 - **Injeção na página do jogo:** helper para estilo de página com `scopedId()`. Os indicadores do blog e a coluna de prioridade da interação ficam fora do shadow root.
 - **Docs:** CLAUDE.md e README reescritos para este script, mantendo as regras do template.
@@ -112,7 +113,16 @@ Antes de qualquer módulo:
 
 Cada fase termina com build, teste em página falsa e um checklist para você rodar no jogo.
 
-1. **Manutenção da banda + companhia.** Usam só os helpers de formulário, sem estado. Tela única cada: botão, progresso e log. Confirmação com o valor antes de pagar a equipe. Primeiro teste real dos helpers ASP.NET.
+1. **Manutenção da banda + companhia (feita).** Uma tarefa do motor para cada (`src/popmundo/band/`, `src/popmundo/company/`), sobre `runButtonAction` (`src/popmundo/actions.ts`): abre a página, sem botão não há nada a fazer, clica, confere se o botão sumiu e lê a notificação do jogo. Sem confirmação antes de pagar a equipe (decidido: igual à v1). Companhias sempre de `/ChooseCompany`.
+
+   Conferido no jogo (dez/2026, só leitura, com a ferramenta do Popmundo):
+   - transporte em `/Artist/Vehicle/<id>` (singular); equipe em `/Artist/Crew/<id>`; `/Artist/Vehicles` e `/Artist/Staff` (os fallbacks da v1) caem na página principal da banda;
+   - sem conserto pendente, a página do equipamento e a do transporte mostram só um aviso, sem botão;
+   - a página da equipe, com salários em dia, não tem botão de pagar nem escolha de dias;
+   - `/Artist/PayMembers/<id>` executa uma ação ao abrir: não chamar;
+   - o número no topo de cada página é o id da entidade dela (a banda, na página da banda), e não aparece em `/ChooseCompany`; tudo indica que é o `div.idHolder` (a confirmar no HTML).
+
+   Falta conferir no jogo: os ids dos botões (`..._btnRepairAll`, `..._btnPayAll`, select `..._ddlPayDays`) numa página com pendência, e a página de locais de uma companhia (nenhum personagem conferido tinha companhia).
 2. **Capturador de shows.** Busca as páginas de detalhes pela fila em vez de navegar. A lista de shows salva com `scopedId()` e importada do antigo. CSV com as mesmas colunas. Estrelas via `renderGameScripts`. Corrige o id do artista.
 3. **Controle do blog.** Página no painel: resumo, abas, busca, lista. Indicadores nos comentários injetados na página, mostrando "?" até as listas serem carregadas (cache no `sessionStorage` com validade). Popup de ação no shadow root, posicionado pelo indicador. Antes: descobrir o que o `toggleBookmark` envia, para trocar o iframe por um POST.
 4. **Assistente de viagem.** Antes: ids reais dos controles e onde o preço aparece. Fluxo em etapas com confirmação do valor; aborta em qualquer divergência.
@@ -124,7 +134,7 @@ O teste com página falsa não confirma seletores nem postbacks. A lista complet
 
 A fundação também deixou itens para conferir no jogo:
 - **primeiro de tudo:** instalar o build no gerenciador e abrir o painel. Na página falsa o script rodou como script comum, sem o sandbox (fila no `unsafeWindow`, Web Lock, imports do `$`);
-- se `div.idHolder` existe em toda página logada e some com a sessão expirada (é a checagem de sessão caída);
+- para onde o jogo redireciona com a sessão expirada (a checagem de sessão caída exige que a URL final seja `<número>.popmundo.com/.../Popmundo.aspx/...`);
 - se `fetchPageNotification()` traz a mensagem de sucesso/erro depois de uma ação feita por fetch;
 - se `74.`, `91.popmundo.com` etc. são endereços do mesmo jogo (os dados ficam globais por isso).
 

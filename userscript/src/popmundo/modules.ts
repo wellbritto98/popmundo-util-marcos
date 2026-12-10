@@ -28,7 +28,7 @@ export const MODULES: ModuleInfo[] = [
     description: "Conserta equipamento e transporte e paga a equipe.",
     icon: Wrench,
     path: "/banda/manutencao",
-    ready: false,
+    ready: true,
     phase: 1,
   },
   {
@@ -38,7 +38,7 @@ export const MODULES: ModuleInfo[] = [
     description: "Repara todos os locais de cada companhia.",
     icon: Building2,
     path: "/companhia",
-    ready: false,
+    ready: true,
     phase: 1,
   },
   {

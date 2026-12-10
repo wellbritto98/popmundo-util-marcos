@@ -6,4 +6,5 @@
  * módulo com tarefa, importe a definição dele abaixo (o `registerRun` roda na importação).
  */
 
-export {};
+import "./band/maintenance-task";
+import "./company/maintenance-task";
