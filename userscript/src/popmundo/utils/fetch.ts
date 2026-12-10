@@ -154,6 +154,14 @@ export class TimedFetch {
   }
 
   /**
+   * Roda `task` na vez da fila, com o mesmo intervalo mínimo das requisições. Para cargas que
+   * não passam por `fetch` mas pesam no servidor igual (uma página carregada num iframe).
+   */
+  schedule<T>(task: () => Promise<T>): Promise<T> {
+    return this.#enqueue(task);
+  }
+
+  /**
    * Esvazia o cache inteiro, ou só a entrada de uma URL (GET por padrão).
    * Na fila compartilhada, o cache é de todos os scripts da página.
    */

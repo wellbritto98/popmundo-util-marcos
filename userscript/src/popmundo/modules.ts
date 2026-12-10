@@ -58,7 +58,7 @@ export const MODULES: ModuleInfo[] = [
     description: "Seguidores, blogs seguidos e indicadores nos comentários.",
     icon: Newspaper,
     path: "/blog",
-    ready: false,
+    ready: true,
     phase: 3,
   },
   {

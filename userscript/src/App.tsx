@@ -1,4 +1,5 @@
 import { RouterProvider } from "react-router/dom";
+import { BlogPopup } from "@/components/blog-popup";
 import { FloatingPanel, PanelProvider, usePanel } from "@/components/floating-panel";
 import { runFraction, RunStatusIcon } from "@/components/run-status";
 import { useRun } from "@/lib/run";
@@ -48,6 +49,8 @@ function App() {
   return (
     <PanelProvider>
       <Panel />
+      {/* Popup dos indicadores de comentário do blog: existe com o painel aberto ou fechado. */}
+      <BlogPopup />
     </PanelProvider>
   );
 }

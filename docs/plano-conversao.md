@@ -128,7 +128,15 @@ Cada fase termina com build, teste em página falsa e um checklist para você ro
    Conferido no jogo (dez/2026, pelo texto das páginas): lista com data (e a chave de ordenação oculta), cidade e link "Detalhes"; nos próximos, a cidade vem como "Clube em Tromsø"; detalhes com os rótulos esperados; « é o show anterior (mais antigo) e » o seguinte; show que falhou não tem equipamento, mídia, crítica completa nem integrantes.
 
    Falta conferir no HTML: os ids `ctl00_cphLeftColumn_ctl01_*` (vêm da v1), o formato do `title` das estrelas e se a lista de passados tem paginação.
-3. **Controle do blog.** Página no painel: resumo, abas, busca, lista. Indicadores nos comentários injetados na página, mostrando "?" até as listas serem carregadas (cache no `sessionStorage` com validade). Popup de ação no shadow root, posicionado pelo indicador. Antes: descobrir o que o `toggleBookmark` envia, para trocar o iframe por um POST.
+3. **Controle do blog (feito).** Página no painel: carregar/atualizar as listas (só no clique; ficam 15 min na aba), resumo (seguidores, mútuos, não seguem de volta), abas (salva no storage, importada da v1), busca sem acento e uma ação por pessoa. Indicadores nos comentários das páginas de blog (👀 segue você, ✅/➕ você segue, ⭐ dono do blog), injetados na página com CSS próprio, sem requisição: mostram "?" até as listas serem carregadas, e o popup (no shadow root, posicionado ao lado do indicador) tem o botão para carregar e a ação.
+   - **Remover:** POST do botão `btnDelete` (botão de imagem) da linha do blog em `/Character/Bookmarks`, por fetch; sem iframe.
+   - **Seguir:** o ícone do blog chama `toggleBookmark(this, 5, <id>)`, cuja requisição não conhecemos; a página do blog abre num iframe oculto novo (na fila do `timedFetch`, removido no fim) e o ícone é clicado lá. Só clica quando lê o estado pela imagem (`BkmNOff` = não marcado; `BkmNOn`/`BkmOn` = marcado); a v1 clicava às cegas.
+   - Os dois conferem relendo os favoritos. Uma ação por vez, compartilhada entre o painel e o popup.
+
+   Conferido no jogo (dez/2026, pelo texto): seguidores em `/Character/BlogFollowers` como links `/Character/<id>`; o blog de um personagem é `/Character/Blog/<id do personagem>`; os comentários aparecem como "#1. texto … autor".
+
+   Falta conferir no jogo: a página de favoritos com blogs marcados (o Troy não tinha nenhum) e o botão `btnDelete`; os nomes das imagens do ícone; a paginação das listas; e a requisição do `toggleBookmark` (DevTools → Network ao clicar no ícone de um blog), que trocaria o iframe por um POST direto.
+
 4. **Assistente de viagem.** Antes: ids reais dos controles e onde o preço aparece. Fluxo em etapas com confirmação do valor; aborta em qualquer divergência.
 5. **Interação.** Por último: é o módulo maior e o mais arriscado. Motor por fetch, fila de alvos montada uma vez, execução salva e retomável, limites e vigia. A coluna de prioridade continua na página de Relacionamentos, e a execução (contadores, log, parar) no painel.
 

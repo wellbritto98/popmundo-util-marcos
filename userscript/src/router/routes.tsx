@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import type { RouteObject } from "react-router";
 import { AboutPage } from "@/pages/about";
 import { BandMaintenancePage } from "@/pages/band-maintenance";
+import { BlogControlPage } from "@/pages/blog-control";
 import { CompanyMaintenancePage } from "@/pages/company-maintenance";
 import { HomePage } from "@/pages/home";
 import { ModulePendingPage } from "@/pages/module-pending";
@@ -20,6 +21,7 @@ const MODULE_PAGES: Record<string, ComponentType> = {
   manutencao_banda: BandMaintenancePage,
   companhia: CompanyMaintenancePage,
   capturador_shows: ShowCapturePage,
+  char_controle_blog: BlogControlPage,
 };
 
 const moduleRoutes: RouteObject[] = MODULES.map((module) => {

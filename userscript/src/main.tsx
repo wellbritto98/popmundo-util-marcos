@@ -9,6 +9,7 @@ import { isDarkSkin, notifyNormal } from "./popmundo/utils";
 import { importLegacyData } from "./popmundo/legacy-import";
 import "./popmundo/tasks";
 import { resumeRun } from "./lib/run";
+import { startBlogIndicators } from "./popmundo/blog/indicators";
 
 // Id único por script: dois scripts do mesmo template montam cada um o seu host.
 const HOST_ID = scopedId("host");
@@ -46,6 +47,9 @@ function mount() {
       `Popmundo Utils: importados da versão 1 ${imported.shows} shows e ${imported.priorities} prioridades de interação.`,
     );
   }
+
+  // Indicadores nos comentários, se a página for um blog. Sem requisição: usa as listas já carregadas.
+  startBlogIndicators();
 
   // Continua a execução que o jogador iniciou nesta aba antes do recarregamento (src/lib/run.ts).
   resumeRun();

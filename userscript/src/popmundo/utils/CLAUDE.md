@@ -30,7 +30,7 @@ Não foram portados, por dependerem da extensão: listas de exclusão em `chrome
 ## Arquivos
 
 - `dom.ts`: atalhos de `querySelector`. As funções que leem a página (em `dom.ts`, `character.ts` e `game.ts`) aceitam `root: ParentNode = document`, para funcionar tanto na página atual quanto num `Document` vindo de `fetchDocument`. Mantenha essa convenção em funções novas desse tipo. Exceção: as de `notifications.ts` sempre usam a barra da página atual.
-- `fetch.ts`: `TimedFetch` e a instância única `timedFetch`. `timedFetch.fetch` devolve o texto (com cache só em GET, por padrão); `timedFetch.request` devolve `{ text, url, status, ok, redirected }`, sem cache, para fluxos que precisam da URL final.
+- `fetch.ts`: `TimedFetch` e a instância única `timedFetch`. `timedFetch.fetch` devolve o texto (com cache só em GET, por padrão); `timedFetch.request` devolve `{ text, url, status, ok, redirected }`, sem cache, para fluxos que precisam da URL final; `timedFetch.schedule(task)` põe na fila uma carga que não é fetch (um iframe).
 - `aspnet.ts`: envio de formulários WebForms por fetch: `gamePageUrl`, `loadPage`, `serializeForm`, `submitForm`, `clickButton`, `postBack`, `parsePostBack`, `selectOption`, `selectAndPostBack`, `isLoggedInUrl` e `SessionLostError`. Não é do Popmundo-Utils; foi escrito para o Popmundo Utils v2.
 - `character.ts`: dados do personagem lidos do DOM.
 - `game.ts`: servidor, jogo (Popmundo x The Great Heist), skin e idioma.
